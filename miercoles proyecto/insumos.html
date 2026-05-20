@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yovendo - Gestión de Insumos</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="public/css/yovendo.css" rel="stylesheet">
+</head>
+<body>
+<div class="vy-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="vy-sidebar">
+    <div class="vy-sidebar-logo">
+      <div class="vy-logo-icon"><i class="bi bi-graph-up-arrow"></i></div>
+      <span>Yovendo</span>
+    </div>
+    <div class="vy-nav-section">Supervisor</div>
+    <nav class="vy-nav">
+      <a class="vy-nav-link" href="dashboard-supervisor.html">
+        <i class="bi bi-clipboard-data vy-nav-icon"></i> Dashboard
+      </a>
+      <a class="vy-nav-link active" href="insumos.html">
+        <i class="bi bi-box-seam vy-nav-icon"></i> Inventario
+      </a>
+      <a class="vy-nav-link" href="notificaciones.html">
+        <i class="bi bi-bell vy-nav-icon"></i> Notificaciones
+      </a>
+    </nav>
+    <div class="vy-sidebar-user">
+      <strong id="sidebar-nombre"></strong>
+      <span id="sidebar-rol"></span>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="vy-main">
+
+    <!-- Topbar -->
+    <div class="vy-topbar">
+      <div>
+        <div class="vy-page-title">
+          <i class="bi bi-box-seam"></i> Gestión de Insumos
+        </div>
+        <div class="vy-page-subtitle">Crea, edita y elimina insumos del inventario</div>
+      </div>
+      <div class="vy-topbar-actions">
+        <button class="vy-btn" onclick="window.history.back()">
+          <i class="bi bi-arrow-left"></i> Regresar
+        </button>
+        <button class="vy-btn vy-btn-ghost" onclick="cerrarSesion()">
+          <i class="bi bi-box-arrow-right"></i> Salir
+        </button>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <div class="vy-card">
+      <div class="vy-card-header">
+        <span class="vy-card-title" id="titulo-insumo">
+          <i class="bi bi-plus-circle" style="color:var(--vy-blue)"></i> Registrar nuevo insumo
+        </span>
+        <span id="badge-edicion" style="display:none" class="vy-badge vy-badge-orange">
+          <i class="bi bi-pencil"></i> Editando
+        </span>
+      </div>
+
+      <div class="vy-form-grid">
+        <div style="grid-column:1/-1">
+          <label class="vy-label">Nombre del insumo</label>
+          <input type="text" id="ins_nombre" class="vy-input" placeholder="Nombre del insumo">
+        </div>
+        <div>
+          <label class="vy-label">Precio</label>
+          <input type="number" id="ins_precio" class="vy-input" placeholder="0" step="0.01" min="0">
+        </div>
+        <div>
+          <label class="vy-label">Stock</label>
+          <input type="number" id="ins_stock" class="vy-input" placeholder="0" min="0">
+        </div>
+        <div>
+          <label class="vy-label">Categoría</label>
+          <select id="ins_categoria" class="vy-select">
+            <option value="">Seleccionar categoría...</option>
+            <option value="Papeleria">Papelería</option>
+            <option value="Oficina">Oficina</option>
+            <option value="Tecnología">Tecnología</option>
+            <option value="Ropa">Ropa</option>
+            <option value="Limpieza">Limpieza</option>
+            <option value="Alimentos">Alimentos</option>
+            <option value="Herramientas">Herramientas</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+        <div>
+          <label class="vy-label">Subcategoría</label>
+          <input type="text" id="ins_subcategoria" class="vy-input" placeholder="Ej. Talla M">
+        </div>
+        <div>
+          <label class="vy-label">Proveedor</label>
+          <input type="text" id="ins_proveedor" class="vy-input" placeholder="Nombre del proveedor">
+        </div>
+        <div>
+          <label class="vy-label">Costo</label>
+          <input type="number" id="ins_costo" class="vy-input" placeholder="0" step="0.01" min="0">
+        </div>
+        <div style="grid-column:1/-1">
+          <label class="vy-label">Descripción</label>
+          <textarea id="ins_descripcion" class="vy-textarea" rows="3" placeholder="Descripción del insumo"></textarea>
+        </div>
+        <div style="grid-column:1/-1">
+          <label class="vy-label">Imagen (URL)</label>
+          <input type="text" id="ins_imagen" class="vy-input" placeholder="https://...">
+        </div>
+        <div>
+          <label class="vy-label">Estado</label>
+          <select id="ins_estado" class="vy-select">
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+      </div>
+
+      <input type="hidden" id="ins_id_editar" value="">
+
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <button onclick="guardarInsumo()" class="vy-btn vy-btn-primary" id="btn-guardar">
+          <i class="bi bi-check-circle"></i> Guardar insumo
+        </button>
+        <button onclick="limpiarFormInsumo()" class="vy-btn">
+          <i class="bi bi-x-circle"></i> Limpiar
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="vy-card">
+      <div class="vy-card-header" style="flex-wrap:wrap;gap:10px">
+        <span class="vy-card-title"><i class="bi bi-table" style="color:var(--vy-blue)"></i> Lista de insumos</span>
+        <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap">
+          <div style="position:relative">
+            <i class="bi bi-search" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--vy-gray);font-size:13px"></i>
+            <input id="filtro-ins-q" class="vy-input" style="padding-left:30px;max-width:180px" placeholder="Nombre o proveedor...">
+          </div>
+          <select id="filtro-ins-cat" class="vy-select" style="max-width:150px">
+            <option value="">Todas las categorías</option>
+          </select>
+          <select id="filtro-ins-estado" class="vy-select" style="max-width:110px">
+            <option value="">Todos</option>
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+          <button class="vy-btn vy-btn-sm" onclick="limpiarFiltroInsumos()"><i class="bi bi-x-circle"></i> Limpiar</button>
+          <span id="contador-insumos" class="vy-badge vy-badge-blue">0 insumos</span>
+        </div>
+      </div>
+      <div class="vy-table-wrap">
+        <table class="vy-table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Categoría</th>
+              <th>Subcategoría</th>
+              <th>Proveedor</th>
+              <th>Costo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-insumos"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="public/js/auth.js"></script>
+<script>
+  const API = 'http://localhost:3000';
+  const COP = (v) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(v || 0);
+
+  function leerForm() {
+    return {
+      nombre:       document.getElementById('ins_nombre').value.trim(),
+      precio:       parseFloat(document.getElementById('ins_precio').value),
+      stock:        parseInt(document.getElementById('ins_stock').value),
+      categoria:    document.getElementById('ins_categoria').value.trim(),
+      subcategoria: document.getElementById('ins_subcategoria').value.trim(),
+      proveedor:    document.getElementById('ins_proveedor').value.trim(),
+      costo:        parseFloat(document.getElementById('ins_costo').value) || 0,
+      descripcion:  document.getElementById('ins_descripcion').value.trim(),
+      imagen:       document.getElementById('ins_imagen').value.trim(),
+      estado:       document.getElementById('ins_estado').value
+    };
+  }
+
+  function limpiarFormInsumo() {
+    document.getElementById('ins_id_editar').value = '';
+    document.getElementById('titulo-insumo').innerHTML = '<i class="bi bi-plus-circle" style="color:var(--vy-blue)"></i> Registrar nuevo insumo';
+    document.getElementById('badge-edicion').style.display = 'none';
+    document.getElementById('btn-guardar').innerHTML = '<i class="bi bi-check-circle"></i> Guardar insumo';
+    ['ins_nombre','ins_precio','ins_stock','ins_categoria','ins_subcategoria','ins_proveedor','ins_costo','ins_descripcion','ins_imagen'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    document.getElementById('ins_estado').value = 'activo';
+  }
+
+  let insumosCache = [];
+
+  function renderInsumos(lista) {
+    const contador = document.getElementById('contador-insumos');
+    if (contador) contador.textContent = `${lista.length} insumos`;
+    document.getElementById('tabla-insumos').innerHTML = lista.length
+      ? lista.map((i) => `
+          <tr>
+            <td><strong>${i.nombre ?? '—'}</strong></td>
+            <td><strong style="color:#057A55">${COP(i.precio)}</strong></td>
+            <td>
+              <span style="font-weight:600;color:${(i.stock ?? 0) < 5 ? '#DC2626' : 'inherit'}">
+                ${i.stock ?? 0}
+              </span>
+            </td>
+            <td><span class="vy-badge vy-badge-blue">${i.categoria ?? '—'}</span></td>
+            <td>${i.subcategoria ?? '—'}</td>
+            <td>${i.proveedor ?? '—'}</td>
+            <td>${COP(i.costo ?? 0)}</td>
+            <td><span class="vy-badge ${i.estado === 'activo' ? 'vy-badge-green' : 'vy-badge-gray'}">${i.estado ?? '—'}</span></td>
+            <td>
+              <div style="display:flex;gap:6px">
+                <button class="vy-btn vy-btn-sm vy-btn-ghost" onclick="editarInsumo(${i.id})">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="vy-btn vy-btn-sm vy-btn-danger" onclick="eliminarInsumo(${i.id})">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('')
+      : '<tr><td colspan="9" class="text-center text-muted" style="padding:32px">Sin insumos registrados</td></tr>';
+  }
+
+  function aplicarFiltroInsumos() {
+    const q      = (document.getElementById('filtro-ins-q').value || '').toLowerCase().trim();
+    const cat    = document.getElementById('filtro-ins-cat').value;
+    const estado = document.getElementById('filtro-ins-estado').value;
+    renderInsumos(insumosCache.filter(i => {
+      const matchQ      = !q      || (i.nombre || '').toLowerCase().includes(q) || (i.proveedor || '').toLowerCase().includes(q);
+      const matchCat    = !cat    || i.categoria === cat;
+      const matchEstado = !estado || i.estado === estado;
+      return matchQ && matchCat && matchEstado;
+    }));
+  }
+
+  function limpiarFiltroInsumos() {
+    document.getElementById('filtro-ins-q').value      = '';
+    document.getElementById('filtro-ins-cat').value    = '';
+    document.getElementById('filtro-ins-estado').value = '';
+    renderInsumos(insumosCache);
+  }
+
+  async function cargarInsumos() {
+    const res     = await fetch(`${API}/insumos`);
+    insumosCache  = await res.json();
+
+    const cats = [...new Set(insumosCache.map(i => i.categoria).filter(Boolean))].sort();
+    const catSel = document.getElementById('filtro-ins-cat');
+    catSel.innerHTML = '<option value="">Todas las categorías</option>' +
+      cats.map(c => `<option value="${c}">${c}</option>`).join('');
+
+    renderInsumos(insumosCache);
+
+    document.getElementById('filtro-ins-q').addEventListener('input', aplicarFiltroInsumos);
+    catSel.addEventListener('change', aplicarFiltroInsumos);
+    document.getElementById('filtro-ins-estado').addEventListener('change', aplicarFiltroInsumos);
+  }
+
+  async function editarInsumo(id) {
+    const res = await fetch(`${API}/insumos/${id}`);
+    const i   = await res.json();
+    if (!i) return;
+
+    document.getElementById('ins_id_editar').value = i.id;
+    document.getElementById('titulo-insumo').innerHTML = '<i class="bi bi-pencil" style="color:#C05700"></i> Editar insumo';
+    document.getElementById('badge-edicion').style.display = 'inline-flex';
+    document.getElementById('btn-guardar').innerHTML = '<i class="bi bi-check-circle"></i> Guardar cambios';
+
+    document.getElementById('ins_nombre').value       = i.nombre ?? '';
+    document.getElementById('ins_precio').value       = i.precio ?? '';
+    document.getElementById('ins_stock').value        = i.stock ?? '';
+    const catSel = document.getElementById('ins_categoria');
+    const catVal = i.categoria ?? '';
+    if (catVal && !Array.from(catSel.options).some(o => o.value === catVal)) {
+      const opt = document.createElement('option');
+      opt.value = catVal; opt.textContent = catVal;
+      catSel.appendChild(opt);
+    }
+    catSel.value = catVal;
+    document.getElementById('ins_subcategoria').value = i.subcategoria ?? '';
+    document.getElementById('ins_proveedor').value    = i.proveedor ?? '';
+    document.getElementById('ins_costo').value        = i.costo ?? 0;
+    document.getElementById('ins_descripcion').value  = i.descripcion ?? '';
+    document.getElementById('ins_imagen').value       = i.imagen ?? '';
+    document.getElementById('ins_estado').value       = i.estado ?? 'activo';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function eliminarInsumo(id) {
+    if (!confirm('¿Seguro que deseas eliminar este insumo?')) return;
+    const res = await fetch(`${API}/insumos/eliminar/${id}`, { method: 'DELETE' });
+    if (!res.ok) { const t = await res.text(); alert('Error al eliminar: ' + t); return; }
+    limpiarFormInsumo();
+    cargarInsumos();
+  }
+
+  async function guardarInsumo() {
+    const form = leerForm();
+    if (!form.nombre || !Number.isFinite(form.precio) || !Number.isFinite(form.stock)) {
+      alert('Completa nombre, precio y stock');
+      return;
+    }
+    if (form.precio < 0) {
+      alert('El precio no puede ser un valor negativo.');
+      document.getElementById('ins_precio').focus();
+      return;
+    }
+    if (form.costo < 0) {
+      alert('El costo no puede ser un valor negativo.');
+      document.getElementById('ins_costo').focus();
+      return;
+    }
+
+    const idEditar = document.getElementById('ins_id_editar').value;
+
+    if (!idEditar) {
+      const res = await fetch(`${API}/insumos/nuevo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre: form.nombre, descripcion: form.descripcion || '', precio: form.precio, categoria: form.categoria, subcategoria: form.subcategoria, stock: form.stock, proveedor: form.proveedor, costo: form.costo, imagen: form.imagen, estado: form.estado })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error al guardar');
+      alert(data.message || 'Insumo guardado correctamente');
+      limpiarFormInsumo();
+      cargarInsumos();
+      return;
+    }
+
+    const res = await fetch(`${API}/insumos/editar/${idEditar}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...form, descripcion: form.descripcion || '' })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Error al actualizar');
+    alert(data.message || 'Insumo actualizado correctamente');
+    limpiarFormInsumo();
+    cargarInsumos();
+  }
+
+  cargarInsumos();
+</script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yovendo - Administración</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="public/css/yovendo.css" rel="stylesheet">
+</head>
+<body>
+<div class="vy-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="vy-sidebar">
+    <div class="vy-sidebar-logo">
+      <div class="vy-logo-icon"><i class="bi bi-graph-up-arrow"></i></div>
+      <span>Yovendo</span>
+    </div>
+    <div class="vy-nav-section">Administración</div>
+    <nav class="vy-nav">
+      <a class="vy-nav-link active" href="index.html">
+        <i class="bi bi-house-door vy-nav-icon"></i> Inicio
+      </a>
+      <a class="vy-nav-link" href="notificaciones.html">
+        <i class="bi bi-bell vy-nav-icon"></i> Notificaciones
+      </a>
+      <a class="vy-nav-link" href="dashboard-director.html">
+        <i class="bi bi-speedometer2 vy-nav-icon"></i> Dashboard Director
+      </a>
+      <a class="vy-nav-link" href="dashboard-supervisor.html">
+        <i class="bi bi-clipboard-data vy-nav-icon"></i> Dashboard Supervisor
+      </a>
+      <a class="vy-nav-link" href="dashboard-consultor.html">
+        <i class="bi bi-person-badge vy-nav-icon"></i> Dashboard Consultor
+      </a>
+    </nav>
+    <div class="vy-sidebar-user">
+      <strong id="sidebar-nombre">Administrador</strong>
+      <span id="sidebar-rol">Panel de control</span>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="vy-main">
+
+    <!-- Topbar -->
+    <div class="vy-topbar">
+      <div>
+        <div class="vy-page-title">
+          <i class="bi bi-shield-check"></i> Panel de Administración
+        </div>
+        <div class="vy-page-subtitle">Gestión de usuarios e insumos del sistema</div>
+      </div>
+      <div class="vy-topbar-actions">
+        <a class="vy-btn vy-btn-ghost" href="login.html">
+          <i class="bi bi-box-arrow-in-right"></i> Login
+        </a>
+      </div>
+    </div>
+
+    <!-- ── REGISTRAR USUARIO ── -->
+    <div class="vy-card">
+      <div class="vy-card-header">
+        <span class="vy-card-title"><i class="bi bi-person-plus" style="color:var(--vy-blue)"></i> Registrar Nuevo Usuario</span>
+      </div>
+      <div id="alertUsuario"></div>
+      <div class="vy-form-grid">
+        <div>
+          <label class="vy-label">Nombre completo</label>
+          <input type="text" id="nombre" class="vy-input" placeholder="Nombre completo">
+        </div>
+        <div>
+          <label class="vy-label">Correo electrónico</label>
+          <input type="email" id="correo" class="vy-input" placeholder="correo@ejemplo.com">
+        </div>
+        <div>
+          <label class="vy-label">Rol</label>
+          <select id="rol" class="vy-select" onchange="togglePassword()">
+            <option value="Administrador">Administrador</option>
+            <option value="Director">Director</option>
+            <option value="Supervisor">Supervisor</option>
+            <option value="Consultor">Consultor</option>
+            <option value="Usuario">Usuario</option>
+          </select>
+        </div>
+        <div>
+          <label class="vy-label">Cédula</label>
+          <input type="number" id="cedula" class="vy-input" placeholder="123456789">
+        </div>
+        <div>
+          <label class="vy-label">Teléfono</label>
+          <input type="text" id="telefono" class="vy-input" placeholder="3001234567">
+        </div>
+        <div id="campo-password">
+          <label class="vy-label">Contraseña</label>
+          <input type="password" id="password" class="vy-input" placeholder="Contraseña segura">
+        </div>
+        <div style="grid-column: 1 / -1; padding-top: 4px;">
+          <button onclick="guardarUsuario()" class="vy-btn vy-btn-primary">
+            <i class="bi bi-check-circle"></i> Guardar Usuario
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LISTA USUARIOS ── -->
+    <div class="vy-card">
+      <div class="vy-card-header" style="flex-wrap:wrap;gap:10px">
+        <span class="vy-card-title"><i class="bi bi-people" style="color:var(--vy-blue)"></i> Lista de Usuarios</span>
+        <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap">
+          <div style="position:relative">
+            <i class="bi bi-search" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--vy-gray);font-size:13px"></i>
+            <input id="filtro-user-q" class="vy-input" style="padding-left:30px;max-width:200px" placeholder="Nombre o correo...">
+          </div>
+          <select id="filtro-user-rol" class="vy-select" style="max-width:150px">
+            <option value="">Todos los roles</option>
+            <option value="Administrador">Administrador</option>
+            <option value="Director">Director</option>
+            <option value="Supervisor">Supervisor</option>
+            <option value="Consultor">Consultor</option>
+            <option value="Usuario">Usuario</option>
+          </select>
+          <button class="vy-btn vy-btn-sm" onclick="limpiarFiltroUsers()">
+            <i class="bi bi-x-circle"></i> Limpiar
+          </button>
+          <span id="contador-usuarios" class="vy-badge vy-badge-blue">0 registros</span>
+        </div>
+      </div>
+      <div class="vy-table-wrap">
+        <table class="vy-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Rol</th>
+              <th>Cédula</th>
+              <th>Teléfono</th>
+            </tr>
+          </thead>
+          <tbody id="tablaUsuarios"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── LISTA INSUMOS ── -->
+    <div class="vy-card">
+      <div class="vy-card-header">
+        <span class="vy-card-title"><i class="bi bi-box-seam" style="color:var(--vy-blue)"></i> Lista de Insumos</span>
+        <a class="vy-btn vy-btn-ghost vy-btn-sm" href="insumos.html">
+          <i class="bi bi-pencil-square"></i> Gestionar
+        </a>
+      </div>
+      <div class="vy-table-wrap">
+        <table class="vy-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Categoría</th>
+            </tr>
+          </thead>
+          <tbody id="tablaInsumos"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  const API_URL = 'http://localhost:3000';
+
+  const formatearCOP = (valor) => new Intl.NumberFormat('es-CO', {
+    style: 'currency', currency: 'COP', minimumFractionDigits: 0
+  }).format(valor);
+
+  const rolesStaff = ['Director', 'Supervisor', 'Consultor', 'Administrador'];
+
+  const rolBadge = (rol) => {
+    const map = {
+      Director:      'vy-badge-blue',
+      Supervisor:    'vy-badge-orange',
+      Consultor:     'vy-badge-green',
+      Administrador: 'vy-badge-purple',
+      Usuario:       'vy-badge-red'
+    };
+    // Sin rol o rol "Usuario" → se trata como cliente
+    const esCliente = !rol || !rolesStaff.includes(rol);
+    const label     = rol || 'Usuario';
+    const color     = map[rol] || (esCliente ? 'vy-badge-red' : 'vy-badge-gray');
+    const icono     = esCliente ? '👤 ' : '';
+    return `<span class="vy-badge ${color}">${icono}${label}</span>`;
+  };
+
+  let usuariosCache = [];
+
+  function renderUsuarios(lista) {
+    const tabla    = document.getElementById('tablaUsuarios');
+    const contador = document.getElementById('contador-usuarios');
+    if (contador) contador.textContent = `${lista.length} registros`;
+
+    tabla.innerHTML = lista.length
+      ? lista.map(user => `
+          <tr>
+            <td><span class="text-muted">#${user.id_usuarios}</span></td>
+            <td><strong>${user.nombre}</strong></td>
+            <td style="color:var(--vy-gray)">${user.correo}</td>
+            <td>${rolBadge(user.rol)}</td>
+            <td>${user.cedula ?? '—'}</td>
+            <td>${user.telefono ?? '—'}</td>
+          </tr>
+        `).join('')
+      : '<tr><td colspan="6" class="text-center text-muted" style="padding:32px">Sin resultados</td></tr>';
+  }
+
+  function aplicarFiltroUsers() {
+    const q   = (document.getElementById('filtro-user-q').value || '').toLowerCase().trim();
+    const rol = document.getElementById('filtro-user-rol').value;
+    renderUsuarios(usuariosCache.filter(u => {
+      const matchQ   = !q   || (u.nombre || '').toLowerCase().includes(q) || (u.correo || '').toLowerCase().includes(q);
+      const matchRol = !rol || u.rol === rol;
+      return matchQ && matchRol;
+    }));
+  }
+
+  function limpiarFiltroUsers() {
+    document.getElementById('filtro-user-q').value   = '';
+    document.getElementById('filtro-user-rol').value = '';
+    renderUsuarios(usuariosCache);
+  }
+
+  async function cargarUsuarios() {
+    try {
+      const res = await fetch(`${API_URL}/usuarios`);
+      usuariosCache = await res.json();
+      renderUsuarios(usuariosCache);
+
+      document.getElementById('filtro-user-q').addEventListener('input', aplicarFiltroUsers);
+      document.getElementById('filtro-user-rol').addEventListener('change', aplicarFiltroUsers);
+    } catch (err) {
+      console.error('Error cargando usuarios:', err);
+    }
+  }
+
+  function togglePassword() {
+    const rol   = document.getElementById('rol').value;
+    const campo = document.getElementById('campo-password');
+    const input = document.getElementById('password');
+    if (rol === 'Usuario') {
+      input.value    = '';
+      input.disabled = true;
+      input.placeholder = 'No requerida para este rol';
+      input.style.background = '#F1F5F9';
+      input.style.color      = '#9CA3AF';
+    } else {
+      input.disabled = false;
+      input.placeholder = 'Contraseña segura';
+      input.style.background = '';
+      input.style.color      = '';
+    }
+  }
+
+  async function guardarUsuario() {
+    const nombre   = document.getElementById('nombre').value.trim();
+    const correo   = document.getElementById('correo').value.trim();
+    const rol      = document.getElementById('rol').value;
+    const cedula   = document.getElementById('cedula').value.trim();
+    const telefono = document.getElementById('telefono').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const alerta   = document.getElementById('alertUsuario');
+
+    const requierePassword = rol !== 'Usuario';
+    if (!nombre || !correo || !cedula || !telefono || (requierePassword && !password)) {
+      alerta.innerHTML = '<div class="vy-alert vy-alert-warning"><i class="bi bi-exclamation-circle"></i> Por favor completa todos los campos.</div>';
+      return;
+    }
+    if (usuariosCache.some(u => String(u.cedula) === String(cedula))) {
+      alerta.innerHTML = '<div class="vy-alert vy-alert-warning"><i class="bi bi-exclamation-circle"></i> Ya existe un usuario registrado con esa cédula.</div>';
+      return;
+    }
+
+    const nuevoUsuario = {
+      nombre, correo, rol, cedula, telefono,
+      password: requierePassword ? password : 'sin-acceso',
+      Privilegio: 'nivel_1',
+      fecha_de_ingreso: new Date().toISOString().split('T')[0]
+    };
+
+    try {
+      const res = await fetch(`${API_URL}/usuarios/nuevo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nuevoUsuario)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      // Si el rol es "Usuario", también registrar en tb_clientes
+      // para que pueda ser asignado como cliente en ventas (FK id_cliente → tb_clientes)
+      if (rol === 'Usuario') {
+        const clientePayload = {
+          nombre,
+          correo,
+          telefono: Number(telefono),
+          password: 'sin-acceso'
+        };
+        const resCli = await fetch(`${API_URL}/clientes/nuevo`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(clientePayload)
+        });
+        if (!resCli.ok) {
+          const errCli = await resCli.json().catch(() => ({}));
+          console.warn('Usuario creado pero no se pudo registrar como cliente:', errCli.error || resCli.status);
+        }
+      }
+
+      alerta.innerHTML = `<div class="vy-alert vy-alert-success"><i class="bi bi-check-circle"></i> ${data.message}${rol === 'Usuario' ? ' — también registrado como cliente.' : ''}</div>`;
+      ['nombre','correo','cedula','telefono','password'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('rol').value = 'Administrador';
+      togglePassword();
+      cargarUsuarios();
+    } catch (err) {
+      alerta.innerHTML = `<div class="vy-alert vy-alert-danger"><i class="bi bi-x-circle"></i> Error: ${err.message}</div>`;
+    }
+  }
+
+  async function cargarInsumos() {
+    try {
+      const res = await fetch(`${API_URL}/insumos`);
+      const insumos = await res.json();
+      const tabla = document.getElementById('tablaInsumos');
+      tabla.innerHTML = '';
+
+      if (insumos.length === 0) {
+        tabla.innerHTML = '<tr><td colspan="5" class="text-center text-muted" style="padding:32px">No hay insumos registrados</td></tr>';
+        return;
+      }
+
+      insumos.forEach(ins => {
+        tabla.innerHTML += `
+          <tr>
+            <td><span class="text-muted">#${ins.id}</span></td>
+            <td><strong>${ins.nombre}</strong></td>
+            <td><strong style="color:#057A55">${formatearCOP(ins.precio)}</strong></td>
+            <td>${ins.stock}</td>
+            <td><span class="vy-badge vy-badge-blue">${ins.categoria}</span></td>
+          </tr>
+        `;
+      });
+    } catch (err) {
+      console.error('Error cargando insumos:', err);
+    }
+  }
+
+  cargarUsuarios();
+  cargarInsumos();
+</script>
+<script src="public/js/auth.js"></script>
+</body>
+</html>

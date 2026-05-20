@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\CARLOS\\\\Desktop\\\\miercoles proyecto\" -Recurse -Force)",
+      "Bash(Select-Object FullName, PSIsContainer)",
+      "Bash(Format-Table -AutoSize)",
+      "Bash(pandoc \"C:\\\\Users\\\\CARLOS\\\\Downloads\\\\PROYECTO DEL CURSO2.docx\" -o - --to markdown)"
+    ]
+  }
+}

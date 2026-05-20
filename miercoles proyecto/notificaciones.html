@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yovendo - Notificaciones</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="public/css/yovendo.css" rel="stylesheet">
+</head>
+<body>
+<div class="vy-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="vy-sidebar">
+    <div class="vy-sidebar-logo">
+      <div class="vy-logo-icon"><i class="bi bi-graph-up-arrow"></i></div>
+      <span>Yovendo</span>
+    </div>
+    <div class="vy-nav-section">Navegación</div>
+    <nav class="vy-nav">
+      <a class="vy-nav-link" href="index.html">
+        <i class="bi bi-house-door vy-nav-icon"></i> Inicio
+      </a>
+      <a class="vy-nav-link active" href="notificaciones.html">
+        <i class="bi bi-bell vy-nav-icon"></i> Notificaciones
+      </a>
+      <a class="vy-nav-link" href="historial-consultor.html">
+        <i class="bi bi-journal-text vy-nav-icon"></i> Historial
+      </a>
+    </nav>
+    <div class="vy-sidebar-user">
+      <strong id="sidebar-nombre"></strong>
+      <span id="sidebar-rol"></span>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="vy-main">
+
+    <!-- Topbar -->
+    <div class="vy-topbar">
+      <div>
+        <div class="vy-page-title">
+          <i class="bi bi-bell"></i> Centro de Notificaciones
+        </div>
+        <div class="vy-page-subtitle">Alertas y mensajes del sistema</div>
+      </div>
+      <div class="vy-topbar-actions">
+        <button class="vy-btn" onclick="window.history.back()">
+          <i class="bi bi-arrow-left"></i> Regresar
+        </button>
+        <button class="vy-btn vy-btn-ghost" onclick="cerrarSesion()">
+          <i class="bi bi-box-arrow-right"></i> Salir
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="vy-stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div class="vy-stat">
+        <div class="vy-stat-icon blue"><i class="bi bi-bell"></i></div>
+        <div class="vy-stat-value" id="total-notif">0</div>
+        <div class="vy-stat-label">Total notificaciones</div>
+      </div>
+      <div class="vy-stat">
+        <div class="vy-stat-icon orange"><i class="bi bi-bell-fill"></i></div>
+        <div class="vy-stat-value" id="no-leidas">0</div>
+        <div class="vy-stat-label">Sin leer</div>
+      </div>
+    </div>
+
+    <!-- Lista -->
+    <div class="vy-card">
+      <div class="vy-card-header">
+        <span class="vy-card-title">
+          <i class="bi bi-inbox" style="color:var(--vy-blue)"></i> Bandeja de entrada
+        </span>
+        <button class="vy-btn vy-btn-ghost vy-btn-sm" onclick="marcarTodasLeidas()">
+          <i class="bi bi-check2-all"></i> Marcar todas leídas
+        </button>
+      </div>
+      <div id="lista-notificaciones">
+        <div class="vy-empty">
+          <i class="bi bi-bell-slash"></i>
+          Sin notificaciones por ahora
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="public/js/auth.js"></script>
+<script>
+  const API = 'http://localhost:3000';
+  const sess = JSON.parse(localStorage.getItem('yovendo_user') || '{}');
+  let todasNotif = [];
+
+  function renderNotif(lista) {
+    const cont = document.getElementById('lista-notificaciones');
+    if (!lista.length) {
+      cont.innerHTML = `
+        <div class="vy-empty">
+          <i class="bi bi-bell-slash"></i>
+          Sin notificaciones por ahora
+        </div>`;
+      return;
+    }
+
+    cont.innerHTML = lista.map((n) => `
+      <div class="vy-notif-item ${n.leida ? '' : 'unread'}" onclick="leerNotif(${n.id_notif})">
+        <div class="vy-notif-dot ${n.leida ? 'read' : 'new'}"></div>
+        <div style="flex:1">
+          <div class="vy-notif-title">${n.titulo}</div>
+          <div class="vy-notif-msg">${n.mensaje}</div>
+        </div>
+        ${n.leida
+          ? '<span class="vy-badge vy-badge-gray" style="flex-shrink:0">Leída</span>'
+          : '<span class="vy-badge vy-badge-blue" style="flex-shrink:0">Nueva</span>'
+        }
+      </div>
+    `).join('');
+  }
+
+  async function cargarNotificaciones() {
+    if (!sess.id) return;
+    const res = await fetch(`${API}/api/notificaciones/${sess.id}`);
+    todasNotif = await res.json();
+    renderNotif(todasNotif);
+    document.getElementById('total-notif').textContent = todasNotif.length;
+    document.getElementById('no-leidas').textContent   = todasNotif.filter((n) => !n.leida).length;
+  }
+
+  async function leerNotif(id) {
+    await fetch(`${API}/api/notificaciones/leer/${id}`, { method: 'PATCH' });
+    cargarNotificaciones();
+  }
+
+  async function marcarTodasLeidas() {
+    await fetch(`${API}/api/notificaciones/leer-todas/${sess.id}`, { method: 'PATCH' });
+    cargarNotificaciones();
+  }
+
+  cargarNotificaciones();
+</script>
+</body>
+</html>

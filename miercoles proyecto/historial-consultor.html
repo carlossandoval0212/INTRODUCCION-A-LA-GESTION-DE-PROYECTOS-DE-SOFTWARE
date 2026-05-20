@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yovendo - Historial Consultor</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="public/css/yovendo.css" rel="stylesheet">
+</head>
+<body>
+<div class="vy-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="vy-sidebar">
+    <div class="vy-sidebar-logo">
+      <div class="vy-logo-icon"><i class="bi bi-graph-up-arrow"></i></div>
+      <span>Yovendo</span>
+    </div>
+    <div class="vy-nav-section">Consultor</div>
+    <nav class="vy-nav">
+      <a class="vy-nav-link" href="dashboard-consultor.html">
+        <i class="bi bi-person-badge vy-nav-icon"></i> Mi Dashboard
+      </a>
+      <a class="vy-nav-link active" href="historial-consultor.html">
+        <i class="bi bi-journal-text vy-nav-icon"></i> Ventas y Seguimientos
+      </a>
+      <a class="vy-nav-link" href="notificaciones.html">
+        <i class="bi bi-bell vy-nav-icon"></i> Notificaciones
+      </a>
+    </nav>
+    <div class="vy-sidebar-user">
+      <strong id="sidebar-nombre"></strong>
+      <span id="sidebar-rol"></span>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="vy-main">
+
+    <!-- Topbar -->
+    <div class="vy-topbar">
+      <div>
+        <div class="vy-page-title">
+          <i class="bi bi-journal-text"></i> Ventas y Seguimientos
+        </div>
+        <div class="vy-page-subtitle">Registra tus ventas y seguimientos con clientes</div>
+      </div>
+      <div class="vy-topbar-actions">
+        <button class="vy-btn" onclick="window.history.back()">
+          <i class="bi bi-arrow-left"></i> Regresar
+        </button>
+        <button class="vy-btn vy-btn-ghost" onclick="cerrarSesion()">
+          <i class="bi bi-box-arrow-right"></i> Salir
+        </button>
+      </div>
+    </div>
+
+    <!-- Registrar Venta -->
+    <div class="vy-card">
+      <div class="vy-card-header">
+        <span class="vy-card-title"><i class="bi bi-cart-plus" style="color:var(--vy-blue)"></i> Registrar nueva venta</span>
+      </div>
+      <div class="vy-form-grid">
+        <div>
+          <label class="vy-label">Cliente</label>
+          <select id="v-cliente" class="vy-select"></select>
+        </div>
+        <div>
+          <label class="vy-label">Insumo / Producto</label>
+          <select id="v-insumo" class="vy-select"></select>
+        </div>
+        <div>
+          <label class="vy-label">Cantidad</label>
+          <input id="v-cantidad" type="number" class="vy-input" value="1" min="1">
+        </div>
+        <div>
+          <label class="vy-label">Precio unitario</label>
+          <input id="v-precio" type="number" class="vy-input" placeholder="0">
+        </div>
+        <div>
+          <label class="vy-label">Precio total</label>
+          <input id="v-total" type="number" class="vy-input" readonly style="background:#F8FBFF;font-weight:600;color:#057A55">
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <button class="vy-btn vy-btn-primary" onclick="registrarVenta()">
+          <i class="bi bi-check-circle"></i> Registrar venta
+        </button>
+      </div>
+    </div>
+
+    <!-- Mis ventas -->
+    <div class="vy-card">
+      <div class="vy-card-header" style="gap:12px">
+        <span class="vy-card-title"><i class="bi bi-receipt" style="color:var(--vy-blue)"></i> Mis ventas</span>
+        <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap">
+          <div style="position:relative">
+            <i class="bi bi-search" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--vy-gray);font-size:13px"></i>
+            <input id="buscador-ventas-consultor" class="vy-input" style="padding-left:30px;max-width:280px" placeholder="Buscar por cliente o producto...">
+          </div>
+        </div>
+      </div>
+      <div class="vy-table-wrap">
+        <table class="vy-table">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-ventas">
+            <tr><td colspan="4" class="text-center text-muted" style="padding:32px">Cargando ventas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Registrar Seguimiento -->
+    <div class="vy-card">
+      <div class="vy-card-header">
+        <span class="vy-card-title"><i class="bi bi-telephone-outbound" style="color:var(--vy-blue)"></i> Registrar seguimiento</span>
+      </div>
+      <div class="vy-form-grid">
+        <div>
+          <label class="vy-label">Cliente</label>
+          <select id="l-cliente" class="vy-select"></select>
+        </div>
+        <div>
+          <label class="vy-label">Tipo de seguimiento</label>
+          <select id="l-tipo" class="vy-select">
+            <option value="llamada">📞 Llamada</option>
+            <option value="reunion">🤝 Reunión</option>
+            <option value="correo">📧 Correo</option>
+            <option value="whatsapp">💬 WhatsApp</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <button class="vy-btn vy-btn-primary" onclick="registrarLlamada()">
+          <i class="bi bi-check-circle"></i> Registrar seguimiento
+        </button>
+      </div>
+    </div>
+
+    <!-- Historial de seguimientos -->
+    <div class="vy-card">
+      <div class="vy-card-header" style="gap:12px;flex-wrap:wrap">
+        <span class="vy-card-title"><i class="bi bi-clock-history" style="color:var(--vy-blue)"></i> Historial de seguimientos</span>
+        <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap">
+          <div style="position:relative">
+            <i class="bi bi-search" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--vy-gray);font-size:13px"></i>
+            <input id="filtro-seg-cliente" class="vy-input" style="padding-left:30px;max-width:200px" placeholder="Buscar cliente...">
+          </div>
+          <select id="filtro-seg-tipo" class="vy-select" style="max-width:160px">
+            <option value="">Todos los tipos</option>
+            <option value="llamada">📞 Llamada</option>
+            <option value="reunion">🤝 Reunión</option>
+            <option value="correo">📧 Correo</option>
+            <option value="whatsapp">💬 WhatsApp</option>
+          </select>
+          <button class="vy-btn vy-btn-sm" onclick="limpiarFiltrosSeg()">
+            <i class="bi bi-x-circle"></i> Limpiar
+          </button>
+        </div>
+      </div>
+      <div class="vy-table-wrap">
+        <table class="vy-table">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Tipo</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-seguimientos">
+            <tr><td colspan="3" class="text-center text-muted" style="padding:32px">Cargando seguimientos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="public/js/auth.js"></script>
+<script>
+  const API  = 'http://localhost:3000';
+  const sess = JSON.parse(localStorage.getItem('yovendo_user') || '{}');
+  const COP  = (v) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(v || 0);
+
+  async function cargarSelectores() {
+    const buscador  = document.getElementById('buscador-ventas-consultor');
+    const inputTotal = document.getElementById('v-total');
+
+    if (buscador) {
+      buscador.addEventListener('keydown', (e) => { if (e.key === 'Escape') buscador.value = ''; });
+    }
+    if (inputTotal) inputTotal.value = inputTotal.value || '';
+
+    const [rc, ri] = await Promise.all([fetch(`${API}/clientes`), fetch(`${API}/insumos`)]);
+    const [clientes, insumos] = await Promise.all([rc.json(), ri.json()]);
+
+    window.__insumosVenta = insumos;
+
+    ['v-cliente', 'l-cliente'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.innerHTML = clientes.length
+        ? '<option value="">Seleccionar cliente...</option>'
+        : '<option value="">— Sin clientes registrados —</option>';
+      // id_clientes es la FK correcta que referencia tb_ventas
+      clientes.forEach((c) => el.innerHTML += `<option value="${c.id_clientes}">${c.nombre}</option>`);
+    });
+
+    const selInsumo = document.getElementById('v-insumo');
+    selInsumo.innerHTML = '<option value="">Seleccionar insumo...</option>';
+    insumos.forEach((i) => selInsumo.innerHTML += `<option value="${i.id}">${i.nombre}</option>`);
+
+    const precioInput = document.getElementById('v-precio');
+    const totalInput  = document.getElementById('v-total');
+
+    function recalcularTotal() {
+      const cantidad = Number(document.getElementById('v-cantidad').value);
+      const precio   = Number(precioInput.value);
+      if (!Number.isFinite(cantidad) || !Number.isFinite(precio)) { totalInput.value = ''; return; }
+      totalInput.value = cantidad * precio;
+    }
+
+    selInsumo.addEventListener('change', () => {
+      const selectedId = Number(selInsumo.value);
+      const selected   = (window.__insumosVenta || []).find((x) => Number(x.id) === selectedId);
+      precioInput.value = selected && selected.precio != null ? Number(selected.precio) : '';
+      recalcularTotal();
+    });
+
+    document.getElementById('v-cantidad').addEventListener('input', recalcularTotal);
+  }
+
+  let ventasCache = [];
+
+  function renderVentas(lista) {
+    document.getElementById('tabla-ventas').innerHTML = lista.length
+      ? lista.map((v) => `
+          <tr>
+            <td>${v.cliente_nombre || '—'}</td>
+            <td>${v.insumo_nombre || '—'}</td>
+            <td>${v.cantidad ?? 0}</td>
+            <td><strong style="color:#057A55">${COP(v.total)}</strong></td>
+          </tr>
+        `).join('')
+      : '<tr><td colspan="4" class="text-center text-muted" style="padding:32px">Sin ventas registradas</td></tr>';
+  }
+
+  async function cargarVentas() {
+    const res    = await fetch(`${API}/api/ventas/consultor/${sess.id}`);
+    ventasCache  = await res.json();
+    const input  = document.getElementById('buscador-ventas-consultor');
+
+    const aplicarFiltro = () => {
+      const q = (input.value || '').toLowerCase().trim();
+      if (!q) return renderVentas(ventasCache);
+      renderVentas(ventasCache.filter((v) => {
+        return (v.cliente_nombre || '').toLowerCase().includes(q) || (v.insumo_nombre || '').toLowerCase().includes(q);
+      }));
+    };
+
+    input.removeEventListener('input', aplicarFiltro);
+    input.addEventListener('input', aplicarFiltro);
+    renderVentas(ventasCache);
+  }
+
+  async function registrarVenta() {
+    const payload = {
+      id_consultor:   sess.id,
+      id_cliente:     Number(document.getElementById('v-cliente').value),
+      id_insumo:      Number(document.getElementById('v-insumo').value),
+      cantidad:       Number(document.getElementById('v-cantidad').value),
+      precio_unitario: Number(document.getElementById('v-precio').value)
+    };
+    if (!payload.id_cliente || !payload.id_insumo || !payload.cantidad || !payload.precio_unitario) {
+      alert('Completa Cliente, Insumo, Cantidad y Precio unitario.');
+      return;
+    }
+    const insumoSel = (window.__insumosVenta || []).find(x => Number(x.id) === payload.id_insumo);
+    if (insumoSel && payload.cantidad > (insumoSel.stock ?? 0)) {
+      alert(`⚠️ Stock insuficiente.\nProducto: "${insumoSel.nombre}"\nDisponible: ${insumoSel.stock ?? 0} unidades — solicitaste ${payload.cantidad}.`);
+      return;
+    }
+    const res = await fetch(`${API}/api/ventas/nueva`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) { const txt = await res.text().catch(() => ''); alert(`Error al registrar venta: ${txt || res.status}`); return; }
+    cargarVentas();
+  }
+
+  async function registrarLlamada() {
+    const payload = {
+      id_consultor: sess.id,
+      id_cliente:   Number(document.getElementById('l-cliente').value),
+      tipo:         document.getElementById('l-tipo').value
+    };
+    if (!payload.id_cliente || !payload.tipo) { alert('Completa Cliente y Tipo.'); return; }
+    const res = await fetch(`${API}/api/llamadas/nueva`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) { const txt = await res.text().catch(() => ''); alert(`Error al registrar seguimiento: ${txt || res.status}`); return; }
+    alert('Seguimiento registrado correctamente.');
+    cargarSeguimientos();
+  }
+
+  const tipoIcono = { llamada: '📞', reunion: '🤝', correo: '📧', whatsapp: '💬' };
+  const tipoColor = { llamada: 'vy-badge-blue', reunion: 'vy-badge-orange', correo: 'vy-badge-purple', whatsapp: 'vy-badge-green' };
+  let seguimientosCache = [];
+
+  function renderSeguimientos(lista) {
+    document.getElementById('tabla-seguimientos').innerHTML = lista.length
+      ? lista.map((s) => {
+          const icono = tipoIcono[s.tipo] || '📋';
+          const color = tipoColor[s.tipo] || 'vy-badge-gray';
+          const fecha = s.fecha_llamada ? new Date(s.fecha_llamada).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+          return `<tr>
+            <td><strong>${s.cliente_nombre || '—'}</strong></td>
+            <td><span class="vy-badge ${color}">${icono} ${s.tipo || '—'}</span></td>
+            <td style="color:var(--vy-gray);font-size:12px">${fecha}</td>
+          </tr>`;
+        }).join('')
+      : '<tr><td colspan="3" class="text-center text-muted" style="padding:32px">Sin seguimientos registrados</td></tr>';
+  }
+
+  function aplicarFiltrosSeg() {
+    const q    = (document.getElementById('filtro-seg-cliente').value || '').toLowerCase().trim();
+    const tipo = document.getElementById('filtro-seg-tipo').value;
+    renderSeguimientos(seguimientosCache.filter((s) => {
+      const matchCliente = !q    || (s.cliente_nombre || '').toLowerCase().includes(q);
+      const matchTipo    = !tipo || s.tipo === tipo;
+      return matchCliente && matchTipo;
+    }));
+  }
+
+  function limpiarFiltrosSeg() {
+    document.getElementById('filtro-seg-cliente').value = '';
+    document.getElementById('filtro-seg-tipo').value    = '';
+    renderSeguimientos(seguimientosCache);
+  }
+
+  async function cargarSeguimientos() {
+    if (!sess.id) return;
+    try {
+      const res = await fetch(`${API}/api/llamadas/consultor/${sess.id}`);
+      seguimientosCache = await res.json().catch(() => []);
+      if (!Array.isArray(seguimientosCache)) seguimientosCache = [];
+      renderSeguimientos(seguimientosCache);
+
+      document.getElementById('filtro-seg-cliente').addEventListener('input', aplicarFiltrosSeg);
+      document.getElementById('filtro-seg-tipo').addEventListener('change', aplicarFiltrosSeg);
+    } catch (err) {
+      document.getElementById('tabla-seguimientos').innerHTML =
+        '<tr><td colspan="3" class="text-center text-muted" style="padding:32px">No se pudieron cargar los seguimientos</td></tr>';
+    }
+  }
+
+  cargarSelectores();
+  cargarVentas();
+  cargarSeguimientos();
+
+  setTimeout(() => {
+    const cantidadEl = document.getElementById('v-cantidad');
+    const precioEl   = document.getElementById('v-precio');
+    const totalEl    = document.getElementById('v-total');
+    if (cantidadEl && precioEl && totalEl) {
+      const cantidad = Number(cantidadEl.value);
+      const precio   = Number(precioEl.value);
+      if (Number.isFinite(cantidad) && Number.isFinite(precio)) totalEl.value = cantidad * precio;
+    }
+  }, 0);
+</script>
+</body>
+</html>

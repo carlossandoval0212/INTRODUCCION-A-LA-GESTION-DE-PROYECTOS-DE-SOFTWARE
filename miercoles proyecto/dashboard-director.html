@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yovendo - Dashboard Director</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="public/css/yovendo.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="vy-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="vy-sidebar">
+    <div class="vy-sidebar-logo">
+      <div class="vy-logo-icon"><i class="bi bi-graph-up-arrow"></i></div>
+      <span>Yovendo</span>
+    </div>
+    <div class="vy-nav-section">Director</div>
+    <nav class="vy-nav">
+      <a class="vy-nav-link active" href="dashboard-director.html">
+        <i class="bi bi-speedometer2 vy-nav-icon"></i> Dashboard
+      </a>
+      <a class="vy-nav-link" href="ventas.html">
+        <i class="bi bi-receipt vy-nav-icon"></i> Ventas Globales
+      </a>
+      <a class="vy-nav-link" href="notificaciones.html">
+        <i class="bi bi-bell vy-nav-icon"></i> Notificaciones
+      </a>
+    </nav>
+    <div class="vy-sidebar-user">
+      <strong id="sidebar-nombre">Director</strong>
+      <span id="sidebar-rol">Vista ejecutiva</span>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="vy-main">
+
+    <!-- Topbar -->
+    <div class="vy-topbar">
+      <div>
+        <div class="vy-page-title">
+          <i class="bi bi-speedometer2"></i> Dashboard Director
+        </div>
+        <div class="vy-page-subtitle">Resumen ejecutivo del rendimiento de ventas</div>
+      </div>
+      <div class="vy-topbar-actions">
+        <button class="vy-btn" onclick="window.history.back()">
+          <i class="bi bi-arrow-left"></i> Regresar
+        </button>
+        <button class="vy-btn" onclick="cargarTablero()">
+          <i class="bi bi-arrow-clockwise"></i> Actualizar
+        </button>
+        <button class="vy-btn vy-btn-ghost" onclick="cerrarSesion()">
+          <i class="bi bi-box-arrow-right"></i> Salir
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="vy-stats-grid">
+      <div class="vy-stat">
+        <div class="vy-stat-icon blue"><i class="bi bi-cart-check"></i></div>
+        <div class="vy-stat-value" id="kpi-ventas-mes">—</div>
+        <div class="vy-stat-label">Ventas del mes</div>
+      </div>
+      <div class="vy-stat">
+        <div class="vy-stat-icon green"><i class="bi bi-currency-dollar"></i></div>
+        <div class="vy-stat-value" id="kpi-ingresos">—</div>
+        <div class="vy-stat-label">Ingresos del mes</div>
+      </div>
+      <div class="vy-stat">
+        <div class="vy-stat-icon orange"><i class="bi bi-people"></i></div>
+        <div class="vy-stat-value" id="kpi-consultores">—</div>
+        <div class="vy-stat-label">Consultores activos</div>
+      </div>
+      <div class="vy-stat">
+        <div class="vy-stat-icon red"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="vy-stat-value" id="kpi-stock-bajo">—</div>
+        <div class="vy-stat-label">Productos stock bajo</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="vy-card">
+        <div class="vy-card-header">
+          <span class="vy-card-title"><i class="bi bi-bar-chart" style="color:var(--vy-blue)"></i> Ventas por consultor</span>
+        </div>
+        <canvas id="chart-ventas" height="200"></canvas>
+      </div>
+      <div class="vy-card">
+        <div class="vy-card-header">
+          <span class="vy-card-title"><i class="bi bi-graph-up" style="color:#057A55"></i> Ingresos por consultor</span>
+        </div>
+        <canvas id="chart-ranking" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Ventas recientes -->
+    <div class="vy-card">
+      <div class="vy-card-header" style="flex-wrap:wrap;gap:10px">
+        <span class="vy-card-title"><i class="bi bi-clock-history" style="color:var(--vy-blue)"></i> Ventas recientes</span>
+        <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap">
+          <div style="position:relative">
+            <i class="bi bi-search" style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--vy-gray);font-size:13px"></i>
+            <input id="filtro-dir-q" class="vy-input" style="padding-left:30px;max-width:220px" placeholder="Consultor o cliente...">
+          </div>
+          <button class="vy-btn vy-btn-sm" onclick="limpiarFiltroDir()"><i class="bi bi-x-circle"></i> Limpiar</button>
+          <a class="vy-btn vy-btn-ghost vy-btn-sm" href="ventas.html">
+            <i class="bi bi-arrow-right"></i> Ver todas
+          </a>
+        </div>
+      </div>
+      <div class="vy-table-wrap">
+        <table class="vy-table">
+          <thead>
+            <tr>
+              <th>Consultor</th>
+              <th>Cliente</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-recientes">
+            <tr><td colspan="3" class="text-center text-muted" style="padding:32px">Cargando datos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Informe -->
+    <div class="vy-card">
+      <div class="vy-card-header">
+        <span class="vy-card-title"><i class="bi bi-file-earmark-bar-graph" style="color:var(--vy-blue)"></i> Informe global de ventas</span>
+      </div>
+      <p style="color:var(--vy-gray);font-size:13px;margin-bottom:12px">
+        Consulta el listado completo de todas las ventas registradas en el sistema, con filtros por consultor, fecha y monto.
+      </p>
+      <a class="vy-btn vy-btn-primary" href="ventas.html">
+        <i class="bi bi-table"></i> Ver ventas globales
+      </a>
+    </div>
+
+  </main>
+</div>
+
+<script src="public/js/auth.js"></script>
+<script>
+  const API = 'http://localhost:3000';
+  const COP = (v) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(v || 0);
+  let chartVentas, chartRanking;
+  let recientesCache = [];
+
+  function renderRecientes(lista) {
+    document.getElementById('tabla-recientes').innerHTML = lista.length
+      ? lista.map((v) => `<tr>
+          <td><strong>${v.consultor_nombre}</strong></td>
+          <td>${v.cliente_nombre}</td>
+          <td><strong style="color:#057A55">${COP(v.total)}</strong></td>
+        </tr>`).join('')
+      : '<tr><td colspan="3" class="text-center text-muted" style="padding:24px">Sin resultados</td></tr>';
+  }
+
+  function aplicarFiltroDir() {
+    const q = (document.getElementById('filtro-dir-q').value || '').toLowerCase().trim();
+    if (!q) return renderRecientes(recientesCache);
+    renderRecientes(recientesCache.filter((v) =>
+      (v.consultor_nombre || '').toLowerCase().includes(q) || (v.cliente_nombre || '').toLowerCase().includes(q)
+    ));
+  }
+
+  function limpiarFiltroDir() {
+    document.getElementById('filtro-dir-q').value = '';
+    renderRecientes(recientesCache);
+  }
+
+  async function cargarTablero() {
+    try {
+      const res = await fetch(`${API}/api/dashboard/tablero`);
+      const data = await res.json();
+
+      document.getElementById('kpi-ventas-mes').textContent   = data.kpis.ventas_mes || 0;
+      document.getElementById('kpi-ingresos').textContent     = COP(data.kpis.ingresos_mes || 0);
+      document.getElementById('kpi-consultores').textContent  = data.kpis.consultores_activos || 0;
+      document.getElementById('kpi-stock-bajo').textContent   = data.kpis.stock_bajo || 0;
+
+      recientesCache = data.ventasRecientes || [];
+      renderRecientes(recientesCache);
+
+      const filtroInput = document.getElementById('filtro-dir-q');
+      filtroInput.removeEventListener('input', aplicarFiltroDir);
+      filtroInput.addEventListener('input', aplicarFiltroDir);
+
+      const labels   = data.ranking.map((r) => r.consultor);
+      const ventas   = data.ranking.map((r) => r.ventas_mes);
+      const ingresos = data.ranking.map((r) => Number(r.ingresos_mes));
+
+      if (chartVentas)  chartVentas.destroy();
+      if (chartRanking) chartRanking.destroy();
+
+      chartVentas = new Chart(document.getElementById('chart-ventas'), {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Ventas', data: ventas, backgroundColor: '#1B55E3', borderRadius: 6 }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+      chartRanking = new Chart(document.getElementById('chart-ranking'), {
+        type: 'line',
+        data: { labels, datasets: [{ label: 'Ingresos', data: ingresos, borderColor: '#0EC28C', backgroundColor: 'rgba(14,194,140,.1)', fill: true, tension: 0.4, pointBackgroundColor: '#0EC28C' }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+    } catch (err) {
+      console.error('Error cargando tablero:', err);
+    }
+  }
+
+  cargarTablero();
+</script>
+</body>
+</html>

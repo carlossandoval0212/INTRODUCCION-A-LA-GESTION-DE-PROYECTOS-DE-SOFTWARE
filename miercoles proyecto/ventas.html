@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yovendo - Ventas Globales</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="public/css/yovendo.css" rel="stylesheet">
+</head>
+<body>
+<div class="vy-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="vy-sidebar">
+    <div class="vy-sidebar-logo">
+      <div class="vy-logo-icon"><i class="bi bi-graph-up-arrow"></i></div>
+      <span>Yovendo</span>
+    </div>
+    <div class="vy-nav-section">Director</div>
+    <nav class="vy-nav">
+      <a class="vy-nav-link" href="dashboard-director.html">
+        <i class="bi bi-speedometer2 vy-nav-icon"></i> Dashboard
+      </a>
+      <a class="vy-nav-link active" href="ventas.html">
+        <i class="bi bi-receipt vy-nav-icon"></i> Ventas Globales
+      </a>
+      <a class="vy-nav-link" href="notificaciones.html">
+        <i class="bi bi-bell vy-nav-icon"></i> Notificaciones
+      </a>
+    </nav>
+    <div class="vy-sidebar-user">
+      <strong id="sidebar-nombre"></strong>
+      <span id="sidebar-rol"></span>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="vy-main">
+
+    <!-- Topbar -->
+    <div class="vy-topbar">
+      <div>
+        <div class="vy-page-title">
+          <i class="bi bi-receipt"></i> Ventas Globales
+        </div>
+        <div class="vy-page-subtitle">Historial completo de todas las ventas del sistema</div>
+      </div>
+      <div class="vy-topbar-actions">
+        <button class="vy-btn" onclick="window.history.back()">
+          <i class="bi bi-arrow-left"></i> Regresar
+        </button>
+        <button class="vy-btn" onclick="cargarVentasGlobales()">
+          <i class="bi bi-arrow-clockwise"></i> Actualizar
+        </button>
+        <button class="vy-btn vy-btn-ghost" onclick="cerrarSesion()">
+          <i class="bi bi-box-arrow-right"></i> Salir
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats rápidas -->
+    <div class="vy-stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:20px">
+      <div class="vy-stat">
+        <div class="vy-stat-icon blue"><i class="bi bi-cart-check"></i></div>
+        <div class="vy-stat-value" id="kpi-total-ventas">—</div>
+        <div class="vy-stat-label">Total ventas</div>
+      </div>
+      <div class="vy-stat">
+        <div class="vy-stat-icon green"><i class="bi bi-currency-dollar"></i></div>
+        <div class="vy-stat-value" id="kpi-total-ingresos">—</div>
+        <div class="vy-stat-label">Total ingresos</div>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="vy-card">
+      <div class="vy-card-header">
+        <span class="vy-card-title"><i class="bi bi-table" style="color:var(--vy-blue)"></i> Registro de ventas</span>
+        <span id="contador-ventas" class="vy-badge vy-badge-blue">0 ventas</span>
+      </div>
+      <div class="vy-table-wrap">
+        <table class="vy-table">
+          <thead>
+            <tr>
+              <th>Consultor</th>
+              <th>Cliente</th>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Total</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-ventas-globales">
+            <tr><td colspan="6" class="text-center text-muted" style="padding:32px">Cargando ventas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="public/js/auth.js"></script>
+<script>
+  const API = 'http://localhost:3000';
+  const COP = (v) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(v || 0);
+
+  async function cargarVentasGlobales() {
+    try {
+      const res    = await fetch(`${API}/api/ventas/todas`);
+      const data   = await res.json();
+      const total  = data.reduce((s, v) => s + (Number(v.total) || 0), 0);
+      const contador = document.getElementById('contador-ventas');
+
+      if (contador) contador.textContent = `${data.length} ventas`;
+      document.getElementById('kpi-total-ventas').textContent   = data.length;
+      document.getElementById('kpi-total-ingresos').textContent = COP(total);
+
+      document.getElementById('tabla-ventas-globales').innerHTML = data.map((venta) => `
+        <tr>
+          <td><strong>${venta.consultor_nombre || '—'}</strong></td>
+          <td>${venta.cliente_nombre || '—'}</td>
+          <td>${venta.insumo_nombre || '—'}</td>
+          <td>${venta.cantidad}</td>
+          <td><strong style="color:#057A55">${COP(venta.total)}</strong></td>
+          <td style="color:var(--vy-gray);font-size:12px">${new Date(venta.fecha_venta).toLocaleString('es-CO')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="text-center text-muted" style="padding:32px">Sin ventas registradas</td></tr>';
+
+    } catch (err) {
+      console.error('Error cargando ventas globales:', err);
+    }
+  }
+
+  cargarVentasGlobales();
+</script>
+</body>
+</html>
